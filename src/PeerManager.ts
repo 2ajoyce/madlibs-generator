@@ -45,8 +45,6 @@ function isValidMadlibsMessage(message: any): message is MadlibsMessage {
     return true
 }
 
-// This type exists because Prettier and eslint could not
-// agree on formatting when inlined
 type DataReceivedCallbacks = Record<
     MadlibsMessageType,
     Array<(data: any) => void | Promise<void>>

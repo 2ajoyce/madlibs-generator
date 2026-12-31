@@ -1,7 +1,7 @@
 export const processTemplateFile = async (
     file: File,
 ): Promise<{ template: string }> => {
-    return await new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
         const fileReader = new FileReader()
         fileReader.onload = (e) => {
             const result = e.target?.result
