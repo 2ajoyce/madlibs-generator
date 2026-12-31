@@ -1,4 +1,10 @@
-import { useEffect, useState, type ChangeEvent, type ReactElement } from 'react'
+import {
+    useEffect,
+    useEffectEvent,
+    useState,
+    type ChangeEvent,
+    type ReactElement,
+} from 'react'
 import './App.css'
 import InputFields from './InputFields'
 import PeerManager, {
@@ -44,35 +50,35 @@ function App(): ReactElement {
 
     useEffect(() => {
         const fields = extractTemplateFields(template)
-        const newInputs: Record<string, string> = {}
-        for (const field of fields) {
-            newInputs[field] = Object.keys(inputs).includes(field)
-                ? inputs[field]
-                : ''
-        }
-        setInputs(newInputs)
+        setInputs((inputs) => {
+            const newInputs: Record<string, string> = {}
+            for (const field of fields) {
+                newInputs[field] = Object.keys(inputs).includes(field)
+                    ? inputs[field]
+                    : ''
+            }
+            return newInputs
+        })
     }, [template])
 
-    useEffect(() => {
-        const sendInitialState = async (): Promise<void> => {
-            const mostRecentPeerId =
-                collaborators.length > 0
-                    ? collaborators[collaborators.length - 1]
-                    : undefined
-            if (mostRecentPeerId !== undefined) {
-                await peerManager.sendMessage(mostRecentPeerId, {
-                    type: MadlibsMessageType.InitialState,
-                    peerId: peerId ?? '',
-                    data: {
-                        template,
-                        inputs,
-                    },
-                })
-            }
-        }
+    // Effect event: reads the latest state without resending it on every change
+    const sendInitialState = useEffectEvent(
+        async (toPeerId: string): Promise<void> => {
+            await peerManager.sendMessage(toPeerId, {
+                type: MadlibsMessageType.InitialState,
+                peerId: peerId ?? '',
+                data: {
+                    template,
+                    inputs,
+                },
+            })
+        },
+    )
 
-        if (collaborators.length > 0) {
-            sendInitialState().catch(console.error)
+    useEffect(() => {
+        const mostRecentPeerId = collaborators[collaborators.length - 1]
+        if (mostRecentPeerId !== undefined) {
+            sendInitialState(mostRecentPeerId).catch(console.error)
         }
     }, [collaborators])
 
@@ -150,15 +156,12 @@ function App(): ReactElement {
         }
     }
 
-    useEffect(() => {
-        const createPeerWithSessionId = async (
-            sessionId: string,
-        ): Promise<void> => {
-            await createPeer(sessionId)
-        }
+    // Effect event: only a new sessionId should create a peer
+    const joinSession = useEffectEvent(createPeer)
 
+    useEffect(() => {
         if (sessionId != null) {
-            createPeerWithSessionId(sessionId).catch(console.error)
+            joinSession(sessionId).catch(console.error)
         }
     }, [sessionId])
 

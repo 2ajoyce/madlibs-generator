@@ -6,25 +6,24 @@ The Madlibs Generator is an interactive web application built with React and Typ
 
 ## Technology Stack
 
-- **React 18.3+**: UI framework with functional components and hooks
-- **TypeScript 5.9+**: Type-safe JavaScript with strict mode enabled
+- **React 19.2+**: UI framework with functional components and hooks
+- **TypeScript 7+**: Type-safe JavaScript with strict mode enabled
 - **Vite 5.3+**: Build tool and development server
 - **PeerJS 1.5+**: Real-time peer-to-peer collaboration via WebRTC
 - **Firebase**: Hosting and deployment
 - **Cypress 13+**: End-to-end and component testing
-- **ESLint 9+**: Code linting with TypeScript support
+- **Oxlint**: Code linting, with type-aware rules through `oxlint-tsgolint`
 
 ## Build and Development Commands
 
 ### Installing Dependencies
 ```bash
-npm install --legacy-peer-deps
+npm install
 ```
-Note: Use `--legacy-peer-deps` due to peer dependency conflicts with TypeScript ESLint packages.
 
 For environments with network restrictions, skip Cypress binary download:
 ```bash
-CYPRESS_INSTALL_BINARY=0 npm install --legacy-peer-deps
+CYPRESS_INSTALL_BINARY=0 npm install
 ```
 
 ### Development
@@ -40,9 +39,11 @@ Build output is created in the `dist/` directory.
 
 ### Linting
 ```bash
-npm run lint         # Run ESLint on src files
+npm run lint         # Run Oxlint on src files
 ```
-Note: There may be warnings about TypeScript version compatibility with ESLint, but these can be ignored if the build succeeds.
+Rules are in `.oxlintrc.json`. CI fails on any lint error or warning.
+
+Don't silence `exhaustive-deps`. If an effect needs a current value but shouldn't re-run when it changes, use `useEffectEvent`.
 
 ### Testing
 ```bash
@@ -171,10 +172,6 @@ The application is deployed to Firebase Hosting:
 
 ## Known Issues and Workarounds
 
-- TypeScript version (5.9.3) is newer than officially supported by @typescript-eslint (supports <5.6.0)
-  - Workaround: Continue using current version; build works despite warning
-- Peer dependency conflicts with ESLint TypeScript packages
-  - Workaround: Use `--legacy-peer-deps` flag when installing
 - Cypress binary may fail to download in restricted networks
   - Workaround: Set `CYPRESS_INSTALL_BINARY=0` environment variable
 
